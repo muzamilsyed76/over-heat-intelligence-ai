@@ -3,6 +3,7 @@
 A full-stack Flask web application that analyses industrial sensor data, warns of possible machine failure 24 hours ahead, detects unusual readings and manages alerts and maintenance. Developed from **Project Overheat**, a Data Science internship project at Internship Studio.
 
 *Intelligent Industrial Monitoring. Predictive Insights. Smarter Maintenance.*
+**Live demo:** https://over-heat-intelligence-ai.onrender.com
 
 ## Features
 
