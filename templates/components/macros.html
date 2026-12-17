@@ -1,0 +1,3 @@
+{% macro tabs(items) %}<div class="tabs" role="tablist">{% for key, label in items %}<button role="tab" data-tab="{{ key }}">{{ label }}</button>{% endfor %}</div>{% endmacro %}
+{% macro chart(id, title, note='', tall=False) %}<div class="panel"><header><h3>{{ title }}</h3>{% if note %}<small>{{ note }}</small>{% endif %}</header><div class="chart{% if tall %} tall{% endif %}"><canvas id="{{ id }}" role="img" aria-label="{{ title }}"></canvas></div></div>{% endmacro %}
+{% macro table(id, title, extra='') %}<div class="panel"><header><h3>{{ title }}</h3>{{ extra|safe }}</header><div id="{{ id }}"></div></div>{% endmacro %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% from 'components/macros.html' import tabs, chart, table %}
+{% block intro %}Profiles, readings, history and comparison for every machine.{% endblock %}
+{% block content %}
+{{ tabs([('fleet','Fleet'),('detail','Machine details'),('compare','Compare')]) }}
+<section data-panel="fleet">{{ table('fleet','Machines','<input id="search" placeholder="Search ID, name, type, location" aria-label="Search machines">') }}</section>
+<section data-panel="detail">
+  <div class="filters"><label>Machine<select id="machine"></select></label></div>
+  <div class="kpis" id="d-kpis"></div>
+  <div class="grid three">{{ chart('d-temperature','Temperature history') }}{{ chart('d-vibration','Vibration history') }}{{ chart('d-voltage','Voltage history') }}</div>
+  <form class="panel" id="profile"><header><h3>Profile</h3><small>Use a new ID to add a machine</small></header><div class="form-grid">
+    <label>Machine ID<input name="machine" required></label><label>Name<input name="name"></label><label>Type<input name="type" required></label><label>Location (optional)<input name="location"></label>
+    <label>Operating status<select name="status"><option>Running</option><option>Idle</option><option>Under maintenance</option><option>Offline</option></select></label></div>
+    <div class="actions"><button class="primary">Save profile</button></div></form>
+  <div class="grid two">{{ table('d-alerts','Alerts for this machine') }}{{ table('d-maintenance','Maintenance history') }}</div>
+  {{ table('d-readings','Stored readings') }}<div class="actions"><button id="prev">Newer</button><button id="next">Older</button><span id="pos" class="note"></span></div>
+</section>
+<section data-panel="compare">
+  <div class="panel"><header><h3>Select machines</h3><small>Up to six</small></header><div id="picks" class="checks"></div></div>
+  {{ table('c-table','Health, sensors and anomaly activity') }}
+  <div class="filters"><label>Trend sensor<select id="c-sensor"><option value="temperature">Temperature (°C)</option><option value="vibration">Vibration (mm)</option><option value="voltage">Voltage (V)</option></select></label></div>
+  {{ chart('c-trend','Historical trend comparison','',True) }}
+</section>
+{% endblock %}

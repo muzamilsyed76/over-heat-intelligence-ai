@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% from 'components/macros.html' import tabs, table %}
+{% block intro %}Act on alerts and plan maintenance.{% endblock %}
+{% block content %}
+{{ tabs([('alerts','Alerts'),('maintenance','Maintenance'),('calendar','Calendar')]) }}
+<section data-panel="alerts">
+  <div class="filters"><label>Level<select id="f-level"><option value="">All</option><option>Critical</option><option>Warning</option></select></label>
+  <label>Status<select id="f-status"><option value="">All</option><option>Open</option><option>Acknowledged</option><option>Resolved</option></select></label>
+  <label>Machine<input id="f-machine" placeholder="Any"></label><a class="btn" href="/export/alerts.csv">Export CSV</a></div>
+  <p class="note">Machines with a Normal status do not raise alerts.</p>
+  {{ table('alerts','Alert history') }}
+</section>
+<section data-panel="maintenance">
+  <form class="panel" id="new"><header><h3>New maintenance record</h3></header><div class="form-grid"><label>Machine ID<input name="machine" list="machines" required></label><datalist id="machines"></datalist>
+  <label>Description<input name="note" required></label><label>Scheduled date<input type="date" name="due" required></label><label>Priority<select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></label></div>
+  <div class="actions"><button class="primary">Create record</button><a class="btn" href="/export/maintenance.csv">Export CSV</a></div></form>
+  <div class="kpis" id="m-kpis"></div>
+  <div class="filters"><label>Show<select id="m-filter"><option value="">All history</option><option value="upcoming">Upcoming</option><option value="overdue">Overdue</option><option value="Completed">Completed</option></select></label></div>
+  {{ table('records','Maintenance records') }}
+</section>
+<section data-panel="calendar"><div class="panel"><header><button id="c-prev" aria-label="Previous month">‹</button><h3 id="c-title"></h3><button id="c-next" aria-label="Next month">›</button></header><div id="calendar" class="calendar"></div></div></section>
+{% endblock %}

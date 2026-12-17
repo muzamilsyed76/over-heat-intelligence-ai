@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% from 'components/macros.html' import tabs, chart, table %}
+{% block intro %}Upload, check, clean and explore sensor datasets.{% endblock %}
+{% block content %}
+{{ tabs([('upload','Upload'),('quality','Data quality'),('stats','Statistics'),('series','Time series'),('history','Analysis history')]) }}
+<section data-panel="upload">
+  <div class="grid two">
+    <div class="panel"><header><h3>Dataset</h3></header>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.xlsx"><b>Drop a CSV or XLSX file here</b><span>or choose a file (max 5 MB, 50,000 rows)</span></label>
+      <div class="actions"><button id="demo">Use synthetic demo data</button><a class="btn" href="/sample.csv">Download sample CSV</a></div>
+      <p class="note">Files are processed in memory and not saved. Cleaned readings and results are stored in the local database.</p></div>
+    <div class="panel"><header><h3>Column mapping</h3><small id="size"></small></header><div id="map" class="form-grid"><p class="empty">Choose a file to detect its columns.</p></div>
+      <div class="actions"><button class="primary" id="run" hidden>Analyse dataset</button></div></div>
+  </div>
+  {{ table('preview','Dataset preview') }}
+</section>
+<section data-panel="quality"><div class="kpis" id="q-kpis"></div>{{ table('issues','Data quality problems') }}<div class="actions"><button id="clean" class="primary">Download cleaned dataset</button></div><p class="note" id="clean-note"></p></section>
+<section data-panel="stats">{{ table('summary','Statistical summary') }}<div class="grid three">{{ chart('h-temperature','Temperature distribution') }}{{ chart('h-vibration','Vibration distribution') }}{{ chart('h-voltage','Voltage distribution') }}</div>
+  <div class="grid two">{{ table('corr','Correlation heatmap') }}{{ table('outliers','Outlier detection (1.5 × IQR)') }}</div></section>
+<section data-panel="series"><div class="filters"><label>Machine<select id="machine"></select></label></div>{{ chart('s-temperature','Temperature over time','Red points are anomalies',True) }}{{ chart('s-vibration','Vibration over time','Red points are anomalies',True) }}{{ chart('s-voltage','Voltage over time','Red points are anomalies',True) }}</section>
+<section data-panel="history">{{ table('history','Saved analyses') }}</section>
+{% endblock %}

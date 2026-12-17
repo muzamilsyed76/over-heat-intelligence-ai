@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% from 'components/macros.html' import chart, table %}
+{% block intro %}Intelligent Industrial Monitoring. Predictive Insights. Smarter Maintenance.{% endblock %}
+{% block content %}
+<div class="hero panel"><div><h2>Turn sensor data into a maintenance plan</h2><p>Upload temperature, vibration and voltage readings, flag anomalies, estimate 24-hour failure risk and track the work that follows. Everything runs on this computer.</p></div>
+<div class="actions"><a class="btn primary" href="/data-studio">Analyse a dataset</a><a class="btn" href="/live">Start simulation</a></div></div>
+<form class="filters" id="filters">
+  <label>Machine<select name="machine"><option value="">All machines</option></select></label>
+  <label>From<input type="date" name="from"></label><label>To<input type="date" name="to"></label>
+  <label>Data source<select name="source"><option value="">All sources</option><option value="upload">Uploaded</option><option value="demo">Synthetic demo</option><option value="manual">Manual</option><option value="simulation">Simulated</option></select></label>
+  <button type="button" id="clear">Clear filters</button><button class="primary">Refresh data</button><small id="updated"></small>
+</form>
+<div class="kpis" id="kpis"></div>
+<p class="note" id="sources"></p>
+<div class="grid three">{{ chart('t-temperature','Temperature trend') }}{{ chart('t-vibration','Vibration trend') }}{{ chart('t-voltage','Voltage trend') }}</div>
+<div class="grid two">{{ chart('health','Machine health distribution','Latest assessed status; not affected by the date filter') }}{{ table('stats','Sensor readings summary') }}</div>
+<div class="grid two">{{ table('events','Recent simulation events') }}{{ table('predictions','Recent predictions') }}{{ table('analyses','Recent analyses') }}{{ table('maintenance','Maintenance activity') }}</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} · Over Heat Intelligence AI</title>
+<link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+{% include 'components/sidebar.html' %}
+<div class="scrim" id="scrim"></div>
+<div class="shell">
+  <header class="topbar">
+    <button id="menu" class="icon" aria-label="Toggle navigation" aria-controls="sidebar">☰</button>
+    <p class="crumbs" aria-label="Breadcrumb"><a href="/">Over Heat</a> <i>›</i> <span>{{ title }}</span><span id="crumb-tab"></span></p>
+    <span class="chip">Local instance</span>
+  </header>
+  <main>
+    <div class="page-head"><h1>{{ title }}</h1><p>{% block intro %}{% endblock %}</p></div>
+    <p id="msg" role="status" aria-live="polite"></p>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/' ~ active ~ '.js') }}"></script>
+</body>
+</html>

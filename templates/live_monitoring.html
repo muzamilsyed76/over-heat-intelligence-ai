@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from 'components/macros.html' import chart, table %}
+{% block intro %}Server-generated readings for demonstration.{% endblock %}
+{% block content %}
+<div class="banner"><b>SIMULATED MONITORING</b> No physical equipment or IoT sensor is connected.</div>
+<div class="filters"><label>Machine<select id="machine"><option>SIM-1</option><option>SIM-2</option><option>SIM-3</option></select></label>
+  <label>Speed<select id="speed"><option value="1500">1×</option><option value="750">2×</option><option value="300">5×</option></select></label>
+  <button class="primary" id="start">Start</button><button id="pause">Pause</button><button id="resume">Resume</button><button id="stop">Stop</button><button id="reset">Reset</button></div>
+<div class="kpis" id="status"></div>
+<div class="grid three">{{ chart('l-temperature','Live temperature') }}{{ chart('l-vibration','Live vibration') }}{{ chart('l-voltage','Live voltage') }}</div>
+<div class="grid two">{{ table('events','Recent sensor events') }}{{ table('runs','Simulation history') }}</div>
+<div class="actions"><a class="btn" href="/export/events.csv">Export event history (CSV)</a><a class="btn" href="/operations#alerts">View generated alerts</a></div>
+{% endblock %}

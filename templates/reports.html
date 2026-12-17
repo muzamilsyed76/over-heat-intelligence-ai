@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block intro %}Preview a report, then download it as PDF.{% endblock %}
+{% block content %}
+<div class="report-layout">
+  <div class="panel report-list" id="kinds">
+    {% for key, label in [('full','Full analysis'),('quality','Dataset quality'),('health','Machine health'),('prediction','Predictive maintenance'),('anomaly','Anomaly'),('maintenance','Maintenance'),('simulation','Simulation')] %}
+    <button data-kind="{{ key }}">{{ label }} report</button>{% endfor %}
+    <h3>CSV exports</h3>
+    {% for kind in ['readings','predictions','anomalies','alerts','maintenance','events'] %}<a href="/export/{{ kind }}.csv">{{ kind|capitalize }}</a>{% endfor %}
+    <a href="/data-studio#quality">Cleaned dataset</a>
+  </div>
+  <div class="panel paper"><header><h3 id="r-title">Report preview</h3><a class="btn primary" id="download" hidden>Download PDF</a></header><div id="preview"><p class="empty">Choose a report.</p></div></div>
+</div>
+{% endblock %}

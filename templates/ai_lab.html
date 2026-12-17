@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% from 'components/macros.html' import tabs, chart, table %}
+{% block intro %}Original internship model, enhanced model and anomaly detection, kept separate.{% endblock %}
+{% block content %}
+{{ tabs([('original','Original internship model'),('enhanced','Enhanced model'),('anomaly','Anomaly detection'),('manual','Manual check'),('whatif','What-if'),('assistant','Data assistant'),('history','Prediction history')]) }}
+<section data-panel="original">
+  <div class="panel"><header><h3>Random Forest, as in the internship notebook</h3><span class="tag purple">Original</span></header>
+  <p>Features: temperature, vibration, voltage, 12-hour temperature rolling mean and 12-hour vibration rolling standard deviation. Target: <code>Catastrophic_Failure.shift(-24)</code>, which assumes one record per hour. 300 trees, min_samples_leaf 2, balanced class weight, random_state 42. Chronological train, validation and test; threshold chosen on validation.</p>
+  <div class="actions"><button class="primary" id="o-internship">Run on internship dataset</button><label class="btn">Run on my file<input type="file" id="o-file" accept=".csv,.xlsx" hidden></label></div></div>
+  {{ table('o-record','Historical results recorded in the notebook') }}
+  <p class="note" id="o-source"></p><div class="kpis" id="o-kpis"></div>
+  <div class="grid two">{{ table('o-compare','Tuned threshold, default 0.5 and naive baseline') }}{{ table('o-confusion','Confusion matrix (tuned, test set)') }}{{ table('o-split','Chronological split') }}{{ chart('o-importance','Feature importance') }}</div>
+</section>
+<section data-panel="enhanced">
+  <div class="panel"><header><h3>Random Forest and Logistic Regression</h3><span class="tag">Enhanced</span></header><p>Timestamp-based 24-hour target, 24-hour rolling features and sensor changes, chronological split with 24-hour gaps. Uses the latest analysis from Data Studio.</p><p id="e-status" class="note"></p></div>
+  {{ table('e-models','Model comparison (test period)') }}
+  <div class="grid two">{{ chart('e-chart','Metric comparison') }}{{ chart('e-importance','Feature importance (Random Forest)') }}{{ table('e-confusion','Confusion matrices') }}{{ table('e-risk','Latest risk score per machine') }}</div>
+</section>
+<section data-panel="anomaly">
+  <div class="banner">Isolation Forest finds <b>unusual</b> readings. It does not predict failure.</div>
+  <div class="filters"><label>Machine<select id="a-machine"></select></label></div>
+  <div class="kpis" id="a-kpis"></div>
+  {{ chart('a-timeline','Anomaly score timeline','Higher is more unusual; red points are flagged',True) }}
+  <div class="grid two">{{ chart('a-dist','Anomalies per machine') }}{{ table('a-list','Most unusual readings with sensor-level explanation') }}</div>
+  {{ table('a-history','Saved anomaly history') }}<div class="actions"><a class="btn" href="/export/anomalies.csv">Export anomalies (CSV)</a></div>
+</section>
+<section data-panel="manual">
+  <div class="banner">Threshold comparison against synthetic demo ranges. <b>Not a machine-learning prediction.</b></div>
+  <form class="panel" id="manual"><div class="form-grid"><label>Machine ID<input name="machine" value="M-1" required></label><label>Machine name<input name="name"></label><label>Time<input type="datetime-local" name="timestamp" required></label>
+    <label>Temperature (°C)<input type="number" step="any" name="temperature" value="65" required></label><label>Vibration (mm)<input type="number" step="any" name="vibration" value="2" required></label><label>Voltage (V)<input type="number" step="any" name="voltage" value="230" required></label><label>Notes<input name="notes"></label></div>
+    <div class="actions"><button class="primary">Check and save reading</button></div><div id="m-out"></div></form>
+</section>
+<section data-panel="whatif">
+  <div class="banner"><b>Hypothetical.</b> Change values to see how they compare with the typical demo range. Nothing is saved.</div>
+  <form class="panel" id="whatif"><div class="form-grid"><label>Start from machine<select id="w-machine"></select></label>
+    <label>Temperature (°C)<input type="number" step="any" name="temperature" value="65" required></label><label>Vibration (mm)<input type="number" step="any" name="vibration" value="2" required></label><label>Voltage (V)<input type="number" step="any" name="voltage" value="230" required></label></div>
+    <div class="actions"><button class="primary">Try values</button></div><div id="w-out"></div></form>
+</section>
+<section data-panel="assistant">
+  <form class="panel" id="ask"><header><h3>Ask about the latest analysis</h3><small>Keyword matching, not a language model</small></header>
+  <div class="actions"><input id="question" placeholder="Which machines are critical?" aria-label="Question" required><button class="primary">Ask</button></div>
+  <p class="note">Topics: critical, warning, average, anomalies, correlation, quality, model.</p><div id="answers"></div></form>
+</section>
+<section data-panel="history">{{ table('p-history','Saved risk predictions (Enhanced model)') }}<div class="actions"><a class="btn" href="/export/predictions.csv">Export predictions (CSV)</a></div></section>
+{% endblock %}

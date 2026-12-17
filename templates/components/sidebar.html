@@ -1,0 +1,19 @@
+{% set icons = {
+ 'overview':'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
+ 'data_studio':'M4 6c0-4 16-4 16 0s-16 4-16 0zm0 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',
+ 'machine_centre':'M12 9a3 3 0 100 6 3 3 0 000-6zm0-7v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M19 5l-2 2M7 17l-2 2',
+ 'live_monitoring':'M2 12h4l3-8 4 16 3-8h6',
+ 'ai_lab':'M9 3h6M10 3v6L4 19a1.500 1.500 0 001.300 2h13.400a1.500 1.500 0 001.300-2L14 9V3M7 15h10',
+ 'operations':'M9 4h6v3H9zM9 5H5v16h14V5h-4M8 14l3 3 5-6',
+ 'reports':'M6 2h9l5 5v15H6zM15 2v5h5M9 13h8M9 17h8',
+ 'documentation':'M4 4h7v16H4zM13 4h7v16h-7zM7 8h1M16 8h1'} %}
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="/"><img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="32" height="32"><span><b>OVER HEAT</b><small>Intelligence AI</small></span></a>
+  <nav aria-label="Primary">
+    {% for url, key, label in pages %}
+    <a href="{{ url }}" title="{{ label }}" {% if key == active %}class="on" aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icons[key] }}"/></svg><span>{{ label }}</span></a>
+    {% endfor %}
+  </nav>
+  <p class="side-note">Demonstration tool.<br>Not a certified safety system.<br>v{{ version }}</p>
+</aside>

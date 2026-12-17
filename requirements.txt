@@ -1,0 +1,9 @@
+flask>=3.1,<4
+pandas>=2.2,<4
+numpy
+# Pinned: the original notebook results reproduce exactly on 1.6 to 1.8, and change on 1.9.
+scikit-learn==1.7.2
+openpyxl
+reportlab
+pytest
+gunicorn; sys_platform != "win32"
