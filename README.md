@@ -6,6 +6,11 @@ A full-stack Flask web application that analyses industrial sensor data, warns o
 
 **Live demo:** https://over-heat-intelligence-ai.onrender.com
 
+> **About the live demo:** it runs on a free hosting plan. It sleeps when idle, so the first visit can take about a minute. It has no login, so all visitors share the same data, and saved data resets when the service restarts. Please do not upload confidential files. For regular use, run it on your own computer (see [Installation](#installation)).
+
+## Contents
+[Features](#features) · [Internship Project](#internship-project) · [Machine Learning Models](#machine-learning-models) · [Architecture](#architecture) · [Screenshots](#screenshots) · [Tech Stack](#tech-stack) · [Installation](#installation) · [Data Format](#data-format) · [Testing](#testing) · [Project Structure](#project-structure) · [Pages and API](#pages) · [Security](#security) · [Limitations](#known-limitations) · [Roadmap](#roadmap)
+
 ## Features
 
 | Area | What it does |
@@ -29,7 +34,7 @@ A full-stack Flask web application that analyses industrial sensor data, warns o
 1. Exploratory data analysis of the sensor readings.
 2. Features: the three sensors, 12-hour rolling temperature mean and 12-hour rolling vibration standard deviation.
 3. Target: failure state 24 hours ahead (`shift(-24)`, valid for hourly data).
-4. Chronological split: 6,377 train, 1,595 validation, 1,993 test rows.
+4. Chronological split: 6,377 train, 1,595 validation, 1,993 test rows. A random split would let the model learn from the future.
 5. Random Forest (300 trees, `min_samples_leaf=2`, `class_weight="balanced"`, `random_state=42`).
 6. Decision threshold tuned on validation data (0.273).
 
@@ -44,16 +49,37 @@ A full-stack Flask web application that analyses industrial sensor data, warns o
 | **Actual normal** | 1,987 | 3 |
 | **Actual failure** | 1 | 2 |
 
-The model caught 2 of 3 failure cases. Accuracy is not used to judge it: always predicting "normal" scores about 99.85% and catches nothing. With so few failures, these scores are very uncertain.
+The model caught 2 of 3 failure cases. Accuracy is not used to judge it: always predicting "normal" scores about 99.85% and catches nothing. With so few failures, these scores are very uncertain. Details are in `docs/NOTEBOOK_COMPARISON.md`.
 
 ## Machine Learning Models
 
 | Model | Purpose |
 |---|---|
 | Original Random Forest | Reproduces the internship notebook. |
-| Enhanced Random Forest | Timestamp-based 24-hour target, past-only features, 24-hour gaps between time splits. |
+| Enhanced Random Forest | Timestamp-based "failure within the next 24 hours" target, past-only features, 24-hour gaps between time splits. |
 | Logistic Regression | Simple baseline for comparison. |
-| Isolation Forest | Flags unusual readings. An anomaly is not a confirmed failure. |
+| Isolation Forest | Flags unusual readings. An anomaly is **not** a confirmed failure. |
+
+**How the enhanced pipeline works:** the data is validated and cleaned, features are built from past readings only, the rows are split by time, models are trained and compared on validation data, and the final scores are measured on the latest period. If a dataset has no failure labels, or too few failures, the app shows anomaly detection only and explains why a failure model is not trained.
+
+**Reading the output:** a risk score is a ranking signal, not a calibrated probability and not a guarantee. Always have a qualified engineer verify any concern.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["CSV / Excel upload<br/>Manual reading<br/>Simulated machines"] --> B["Flask routes<br/>Pages and REST API"]
+    B --> C["Validation<br/>File type, size, columns, timestamps"]
+    C --> D["Services<br/>Upload, records, simulation, insights"]
+    D --> E["Data cleaning and<br/>feature engineering"]
+    E --> F["ML models<br/>Random Forest<br/>Logistic Regression<br/>Isolation Forest"]
+    D --> G[("SQLite<br/>machines, readings, alerts,<br/>maintenance, predictions")]
+    F --> G
+    G --> H["Dashboard · Alerts · Maintenance"]
+    G --> I["PDF and CSV reports"]
+```
+
+**Request flow:** the browser calls a Flask route, the input is validated, a service does the work, ML code runs when needed, results are saved in SQLite, and the pages and reports read them back.
 
 ## Screenshots
 
@@ -95,33 +121,65 @@ The model caught 2 of 3 failure cases. Accuracy is not used to judge it: always 
 | Reports | ReportLab (PDF), OpenPyXL (Excel input) |
 | Testing | pytest |
 
-## Quick Start
+## Installation
 
-Requirements: Python 3.10 or newer.
+**Requirements:** Python 3.10 or newer (download from [python.org](https://www.python.org/downloads/) and tick "Add python.exe to PATH" on Windows) and Git.
 
+**1. Clone the repository**
 ```bash
-# 1. Create and activate a virtual environment
+git clone https://github.com/muzamilsyed76/over-heat-intelligence-ai.git
+cd over-heat-intelligence-ai
+```
+
+**2. Create and activate a virtual environment**
+```bash
 python -m venv venv
 venv\Scripts\activate            # Windows
 source venv/bin/activate         # Linux / macOS
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Run the app
-python app.py
 ```
 
-Open http://127.0.0.1:5000. No sign-up is needed. On Windows you can also run `setup.bat` once, then `run.bat`.
+**3. Install dependencies**
+```bash
+pip install -r requirements.txt
+```
 
-**Try it:** open Data Studio and upload `data/sample/synthetic_demo.csv`.
+**4. Configure (optional)**
+The defaults work without any setup. To change the port or database location, set the variables below. See `.env.example`.
 
-## Configuration
+**5. Initialise the database (optional)**
+The database is created automatically on first start. To create it in advance:
+```bash
+python scripts/init_db.py
+```
+
+**6. Run the app**
+```bash
+python app.py
+```
+Open http://127.0.0.1:5000. No sign-up is needed.
+
+**Windows shortcut:** run `setup.bat` once, then `run.bat`.
+
+**First try:** open Data Studio and upload `data/sample/synthetic_demo.csv`, or open AI Lab and run the internship model on the bundled dataset.
+
+### Configuration
 
 | Variable | Purpose | Default |
 |---|---|---|
 | `OVERHEAT_PORT` | Server port | `5000` |
 | `OVERHEAT_DB` | Database file location | `database/overheat.db` |
+
+The app reads these as environment variables, not from a `.env` file. In PowerShell: `$env:OVERHEAT_PORT=5001; python app.py`
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `python` is not recognised | Reinstall Python and tick "Add python.exe to PATH" |
+| Port 5000 is already in use | Set `OVERHEAT_PORT` to another number, such as 5001 |
+| Package installation fails | Check your internet connection and run `pip install -r requirements.txt` again |
+| Page does not open | Keep the terminal window open while using the app |
+| Error details | See the terminal and `logs/overheat.log` |
 
 ## Data Format
 
@@ -134,7 +192,24 @@ Open http://127.0.0.1:5000. No sign-up is needed. On Windows you can also run `s
 | `Machine_ID` | No | Machine identifier |
 | `Catastrophic_Failure` | No | 0 or 1, needed for failure models |
 
-Upload limit: 5 MB and 50,000 rows.
+Upload limit: 5 MB and 50,000 rows. Other column names can be matched in the mapping step. `data/sample/synthetic_demo.csv` is synthetic and made for testing the software only.
+
+## Testing
+
+```bash
+python -m pytest
+```
+
+The automated tests cover:
+- Page loading and health check
+- CSV and Excel upload, invalid and empty files, column mapping
+- Manual readings
+- Original and enhanced model results
+- Anomaly detection, and datasets with no or too few failure labels
+- Alerts, maintenance records and database persistence
+- PDF and CSV report generation
+
+See `docs/TESTING_REPORT.md` for the results of the last full run.
 
 ## Project Structure
 
@@ -193,15 +268,17 @@ over-heat-intelligence-ai/
 | GET | `/export/<kind>.csv` | Export records |
 | GET | `/api/health` | System health |
 
+Errors are returned as JSON: `{"error": "message"}`.
+
 ## Security
-File type and size checks, request rate limiting, cross-site request blocking, trusted host check and security headers. Uploaded files are not kept.
+File type and size checks, request rate limiting, cross-site request blocking, trusted host check and security headers. Uploaded files are not kept. On the public demo, database backup and restore are disabled. The app has not had an independent security review.
 
 ## Known Limitations
 - Only 15 real failures, so predictions are not dependable for real equipment.
 - Live monitoring is simulated; there is no IoT connection.
 - What-if and manual checks compare thresholds; the assistant matches keywords.
-- No login; designed for one user on one computer.
-- The Windows batch scripts have not been tested.
+- No login. Built for one user on one computer; the public demo shares its data between visitors.
+- SQLite is the only supported database.
 
 ## Roadmap
 - More labelled failure data
@@ -211,6 +288,9 @@ File type and size checks, request rate limiting, cross-site request blocking, t
 
 ## Disclaimer
 This project is for educational and portfolio purposes. It is not a certified industrial safety system.
+
+## License
+Released under the [MIT License](LICENSE).
 
 ## Author
 **Muzamil Syed** — B.Sc. Information Technology, Mumbai · [github.com/muzamilsyed76](https://github.com/muzamilsyed76)

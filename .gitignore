@@ -1,7 +1,18 @@
+# Python
 venv/
 __pycache__/
+*.pyc
 .pytest_cache/
+
+# Local data, logs and secrets
 *.db
+*.db-*
 database/backups/
 logs/
 .env
+.secret_key
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
